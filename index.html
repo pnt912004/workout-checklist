@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>12 tuần thay đổi bản thân</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--ink:#20242c;--muted:#707783;--line:#e7e9ee;--green:#21845b;--soft:#e9f5ef;--blue:#3569b7;--shadow:0 8px 28px #18243a0a}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}.wrap{max-width:1000px;margin:auto;padding:28px 18px 60px}.hero{background:linear-gradient(130deg,#173f35,#267c5a);color:white;padding:30px;border-radius:22px;box-shadow:var(--shadow)}.eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.8}.hero h1{font-size:clamp(28px,5vw,42px);line-height:1.12;margin:10px 0}.hero p{max-width:650px;color:#e1eee8;margin:0}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}.stat,.panel,.phase{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:17px;box-shadow:var(--shadow)}.stat strong{display:block;font-size:25px}.stat span,.muted{color:var(--muted);font-size:13px}.tabs{display:flex;gap:8px;overflow:auto;margin:20px 0}.tab{border:1px solid var(--line);background:white;padding:10px 15px;border-radius:999px;white-space:nowrap;cursor:pointer;font-weight:650}.tab.active{background:#1f6048;color:white;border-color:#1f6048}.section{display:none}.section.active{display:block}.panel{margin-bottom:15px}.panel h2{font-size:21px;margin:0 0 5px}.panel h3{margin:0 0 8px;font-size:17px}.progress{height:9px;background:#edf0f2;border-radius:20px;overflow:hidden;margin:10px 0}.progress i{display:block;height:100%;background:var(--green);width:0;transition:width .2s}.row{display:flex;justify-content:space-between;align-items:center;gap:12px}.task{display:flex;gap:12px;align-items:flex-start;padding:13px 0;border-top:1px solid var(--line)}.task input{width:19px;height:19px;accent-color:var(--green);margin-top:2px;flex:none}.task label{cursor:pointer;flex:1}.task b{display:block}.task small{display:block;color:var(--muted);margin-top:2px}.pill{font-size:12px;padding:4px 9px;border-radius:999px;background:var(--soft);color:var(--green);font-weight:700}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.phase h3{margin:8px 0}.phase ul{padding-left:18px;margin:8px 0;color:#4e5662}.phase li{margin:5px 0}.weekbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}.select,input[type=number],textarea{font:inherit;border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:#fff;color:var(--ink)}textarea{width:100%;min-height:90px;resize:vertical}.day{padding:12px 0;border-top:1px solid var(--line)}.day .muted{margin-left:29px}.btn{border:1px solid var(--line);background:white;border-radius:10px;padding:9px 13px;cursor:pointer;font-weight:650}.btn.primary{background:var(--green);color:white;border-color:var(--green)}.btn.danger{color:#a43b3b}.fieldgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.fieldgrid label{display:block;font-size:13px;color:var(--muted);margin-bottom:5px}.fieldgrid input{width:100%}.footer{text-align:center;color:var(--muted);font-size:12px;margin-top:24px}@media(max-width:650px){.wrap{padding:14px 12px 40px}.hero{padding:23px 20px}.stats{gap:8px}.stat{padding:12px}.stat strong{font-size:21px}.grid{grid-template-columns:1fr}.fieldgrid{grid-template-columns:1fr}}
+</style></head>
+<body><main class="wrap">
+<header class="hero"><div class="eyebrow">Kế hoạch cá nhân · 12 tuần</div><h1>Từng bước tốt hơn<br>mỗi ngày.</h1><p>Một bảng theo dõi đơn giản cho học tập, kỹ năng nghề nghiệp, đọc sách và sức khỏe. Không cần hoàn hảo — chỉ cần tiếp tục.</p></header>
+
+<section class="panel" id="accountPanel" style="margin-top:16px">
+  <div class="row" style="flex-wrap:wrap">
+    <div>
+      <h3 style="margin:0">Đồng bộ thiết bị</h3>
+      <div class="muted" id="syncStatus">Đang ở chế độ lưu trên thiết bị này. Đăng nhập Google để đồng bộ.</div>
+    </div>
+    <div class="row" style="flex-wrap:wrap">
+      <button class="btn primary" id="loginBtn">Đăng nhập Google</button>
+      <button class="btn" id="logoutBtn" hidden>Đăng xuất</button>
+    </div>
+  </div>
+  <p class="muted" style="margin-bottom:0">Sau khi đăng nhập cùng một tài khoản Google trên điện thoại và máy tính, checklist sẽ đồng bộ qua Internet.</p>
+</section>
+
+<div class="stats"><div class="stat"><strong id="todayPct">0%</strong><span>Hoàn thành hôm nay</span></div><div class="stat"><strong id="weekPct">0/7</strong><span>Buổi vận động trong tuần</span></div><div class="stat"><strong id="streakCount">0</strong><span>Việc đã tích hôm nay</span></div></div>
+<nav class="tabs"><button class="tab active" data-tab="today">Hôm nay</button><button class="tab" data-tab="plan">Lộ trình 12 tuần</button><button class="tab" data-tab="exercise">Lịch tập</button><button class="tab" data-tab="review">Tổng kết tuần</button></nav>
+<section id="today" class="section active"><div class="panel"><div class="row"><div><h2>Checklist hằng ngày</h2><div class="muted">Chọn ngày và tuần để ghi nhận tiến độ.</div></div><span class="pill" id="todayCount">0/8</span></div><div class="weekbar"><label>Tuần <select class="select" id="weekSelect"></select></label><label>Ngày <select class="select" id="daySelect"><option>Thứ 2</option><option>Thứ 3</option><option>Thứ 4</option><option>Thứ 5</option><option>Thứ 6</option><option>Thứ 7</option><option>Chủ nhật</option></select></label></div><div class="progress"><i id="todayBar"></i></div><div id="dailyTasks"></div><h3 style="margin-top:18px">Ghi chú hôm nay</h3><textarea id="dailyNote" placeholder="Hôm nay mình đã làm được gì? Điều gì cần cải thiện?"></textarea><div class="row" style="margin-top:12px"><span class="muted">Dữ liệu được lưu trên trình duyệt này.</span><button class="btn" id="clearDay">Làm mới ngày đang chọn</button></div></div></section>
+<section id="plan" class="section"><div class="panel"><h2>Lộ trình phát triển 12 tuần</h2><p class="muted">Tăng dần theo sức của bạn. Nếu thấy quá tải, giữ nguyên mức hiện tại thêm một tuần.</p><div class="grid"><article class="phase"><span class="pill">Tuần 1–4</span><h3>1. Xây nền tảng</h3><ul><li>Học 25–60 phút/ngày.</li><li>Mỗi tuần tạo một sản phẩm nhỏ.</li><li>Đọc <i>Thay đổi tí hon – Hiệu quả bất ngờ</i>, 15 phút/ngày.</li><li>Tập sức mạnh 2 buổi/tuần.</li><li>Đi bộ 15–25 phút/ngày.</li></ul></article><article class="phase"><span class="pill">Tuần 5–8</span><h3>2. Tăng tốc</h3><ul><li>Học 60–90 phút/ngày.</li><li>Bắt đầu hoàn thiện portfolio.</li><li>Đọc <i>Tâm lý học thành công</i>.</li><li>Tập sức mạnh 3 buổi/tuần.</li><li>Đi bộ 25–30 phút/ngày.</li></ul></article><article class="phase"><span class="pill">Tuần 9–12</span><h3>3. Củng cố</h3><ul><li>Hướng tới 90–120 phút học/ngày nếu phù hợp.</li><li>Chọn lọc sản phẩm cho portfolio.</li><li>Đọc <i>Làm ra làm, chơi ra chơi</i>.</li><li>Tập sức mạnh 3 buổi/tuần.</li><li>Đi bộ 30–40 phút/ngày.</li></ul></article></div></div><div class="panel"><h3>Nguyên tắc duy trì</h3><ul><li>Ngày khó khăn: học 15 phút, đọc 2 trang, đi bộ 10 phút.</li><li>Bỏ lỡ một ngày thì hôm sau quay lại bình thường, không tập bù.</li><li>Ưu tiên đều đặn hơn là cố quá sức.</li><li>Mỗi tuần tạo ra một kết quả cụ thể, dù nhỏ.</li></ul></div></section>
+<section id="exercise" class="section"><div class="panel"><div class="row"><div><h2>Lịch vận động trong tuần</h2><div class="muted">Đánh dấu sau khi hoàn thành.</div></div><span class="pill" id="exerciseCount">0/7</span></div><div class="progress"><i id="exerciseBar"></i></div><div id="exerciseDays"></div><p class="muted">Bài tập sức mạnh gợi ý: squat ghế, chống đẩy tường, glute bridge, bird dog và dead bug. Khởi động 5–7 phút; tập nhẹ, đúng kỹ thuật. Nghỉ nếu đau bất thường, chóng mặt hoặc khó thở khác thường.</p></div></section>
+<section id="review" class="section"><div class="panel"><h2>Tổng kết cuối tuần</h2><p class="muted">Dành 10 phút vào Chủ nhật để nhìn lại, không tự trách nếu chưa đạt.</p><div id="reviewTasks"></div><h3 style="margin-top:18px">Theo dõi cơ thể</h3><div class="fieldgrid"><div><label for="weight">Cân nặng (kg)</label><input id="weight" type="number" step="0.1" placeholder="Ví dụ: 83"></div><div><label for="waist">Vòng eo (cm)</label><input id="waist" type="number" step="0.1" placeholder="Đo mỗi 2 tuần"></div></div><p class="muted">Cân vào buổi sáng trong điều kiện tương tự. Đo vòng eo mỗi 2 tuần để theo dõi xu hướng, không cần cân đo mỗi ngày.</p><label for="weekNote">Ghi chú / mục tiêu tuần tới</label><textarea id="weekNote" placeholder="Tuần này mình làm tốt điều gì? Tuần tới sẽ cải thiện điều gì?"></textarea><div class="row" style="margin-top:12px;flex-wrap:wrap"><button class="btn primary" id="saveReview">Lưu tổng kết</button><button class="btn" id="exportData">Xuất bản sao dữ liệu</button><button class="btn danger" id="resetAll">Xóa toàn bộ dữ liệu</button></div></div></section>
+<div class="footer">Dữ liệu được lưu trên thiết bị và đồng bộ qua Firebase khi bạn đăng nhập Google.</div>
+</main>
+
+<!-- Firebase SDK: dùng trực tiếp trên GitHub Pages, không cần cài npm. -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+import {
+  getAuth, GoogleAuthProvider, signInWithPopup, signOut,
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+import {
+  getFirestore, doc, getDoc, setDoc, onSnapshot
+} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+/*
+  QUAN TRỌNG: Thay 6 giá trị bên dưới bằng firebaseConfig của dự án bạn.
+  Firebase Console > Project settings > Your apps > SDK setup and configuration.
+*/
+const firebaseConfig = {
+  apiKey: "AIzaSyA52-AydX4o045WI8NJfYKhM6552leiZ-8",
+  authDomain: "workout-checklist-12-weeks.firebaseapp.com",
+  projectId: "workout-checklist-12-weeks",
+  storageBucket: "workout-checklist-12-weeks.firebasestorage.app",
+  messagingSenderId: "147013792981",
+  appId: "1:147013792981:web:7122256d0b305355ee9e5c"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const provider = new GoogleAuthProvider();
+
+const daily=[
+ ['Học tập','Học tối thiểu 25 phút, tập trung vào một nội dung cụ thể.'],
+ ['Kỹ năng nghề nghiệp','Thực hành vẽ, Illustrator hoặc làm sản phẩm cho portfolio.'],
+ ['Tiếng Anh','Học 5–10 từ mới hoặc luyện nghe, đọc.'],
+ ['Đọc sách','Đọc ít nhất 15 phút hoặc 2 trang.'],
+ ['Tập luyện','Tập theo lịch hoặc đi bộ phù hợp sức mình.'],
+ ['Ăn uống có ý thức','Ăn đủ bữa, uống nước, hạn chế nước ngọt và ăn vặt.'],
+ ['Ngủ đúng giờ','Chuẩn bị đi ngủ, hướng tới khoảng 23:00.'],
+ ['Tổng kết cuối ngày','Ghi lại một việc đã làm tốt và một việc cần cải thiện.']
+];
+const exercises=[
+ ['Thứ 2','Tập sức mạnh A','Squat ghế, chống đẩy tường, glute bridge, bird dog.'],
+ ['Thứ 3','Đi bộ','15–30 phút tùy giai đoạn.'],
+ ['Thứ 4','Phục hồi','Đi bộ nhẹ, giãn cơ.'],
+ ['Thứ 5','Tập sức mạnh B','Lặp lại các bài cơ bản, chú ý kỹ thuật.'],
+ ['Thứ 6','Đi bộ','Đi bộ vừa sức 20–35 phút.'],
+ ['Thứ 7','Buổi tập thứ 3','Bắt đầu từ tuần 5 nếu cơ thể đã thích nghi.'],
+ ['Chủ nhật','Nghỉ ngơi','Thư giãn, ngủ đủ và chuẩn bị tuần mới.']
+];
+const reviews=[
+ 'Tôi đã duy trì việc học tập trong tuần.',
+ 'Tôi đã thực hành kỹ năng nghề nghiệp và tạo ra sản phẩm.',
+ 'Tôi đã đọc sách ít nhất 4 ngày.',
+ 'Tôi đã vận động đều đặn và phù hợp sức mình.',
+ 'Tôi đã kiểm soát tốt hơn việc ăn uống.',
+ 'Tôi đã dành thời gian nghỉ ngơi và ngủ đủ.',
+ 'Tôi biết tuần sau mình cần cải thiện điều gì.'
+];
+
+const KEY='twelveWeekPersonalPlan_v1';
+const emptyData=()=>({daily:{},exercise:{},review:{},notes:{},measure:{}});
+let data=emptyData();
+try {
+  const saved=JSON.parse(localStorage.getItem(KEY)||'{}');
+  data={...emptyData(),...saved};
+  data.daily??={}; data.exercise??={}; data.review??={}; data.notes??={}; data.measure??={};
+} catch { data=emptyData(); }
+
+let week=1, day='Thứ 2', currentUser=null, cloudReady=false;
+let unsubscribeSnapshot=null, saveTimer=null, applyingRemote=false;
+const $=id=>document.getElementById(id);
+const dayKey=()=>`${week}-${day}`;
+const setStatus=(message)=>{$('syncStatus').textContent=message;};
+const saveLocal=()=>localStorage.setItem(KEY,JSON.stringify(data));
+
+function save(){
+  saveLocal();
+  if(!currentUser || !cloudReady || applyingRemote) return;
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(async()=>{
+    try {
+      await setDoc(doc(db,'users',currentUser.uid,'appData','main'),{
+        data, updatedAt: Date.now()
+      });
+      setStatus('Đã đồng bộ. Bạn có thể mở checklist trên thiết bị khác.');
+    } catch(error) {
+      console.error(error);
+      setStatus('Chưa đồng bộ được: '+(error.code||error.message)+' — hãy kiểm tra Firestore Rules và kết nối mạng.');
+    }
+  },700);
+}
+
+for(let i=1;i<=12;i++) $('weekSelect').add(new Option(i,i));
+$('weekSelect').value=week;
+
+function renderDaily(){
+  const k=dayKey(), checks=data.daily[k]||[];
+  $('dailyTasks').innerHTML=daily.map((t,i)=>`<div class="task"><input type="checkbox" id="d${i}" ${checks[i]?'checked':''}><label for="d${i}"><b>${t[0]}</b><small>${t[1]}</small></label></div>`).join('');
+  daily.forEach((_,i)=>$('d'+i).addEventListener('change',e=>{
+    let a=data.daily[k]||Array(8).fill(false); a[i]=e.target.checked; data.daily[k]=a; save(); updateStats();
+  }));
+  $('dailyNote').value=data.notes[k]||'';
+  $('dailyNote').oninput=e=>{data.notes[k]=e.target.value;save();};
+  updateStats();
+}
+function updateStats(){
+  const a=data.daily[dayKey()]||[], n=a.filter(Boolean).length, p=Math.round(n/8*100);
+  $('todayPct').textContent=p+'%'; $('todayCount').textContent=n+'/8';
+  $('streakCount').textContent=n; $('todayBar').style.width=p+'%';
+  const en=Object.values(data.exercise).filter(Boolean).length;
+  $('weekPct').textContent=en+'/7'; $('exerciseCount').textContent=en+'/7';
+  $('exerciseBar').style.width=(en/7*100)+'%';
+}
+function renderExercises(){
+  $('exerciseDays').innerHTML=exercises.map((e,i)=>`<div class="day"><div class="task" style="border:0;padding:0"><input type="checkbox" id="e${i}" ${data.exercise[e[0]]?'checked':''}><label for="e${i}"><b>${e[0]} · ${e[1]}</b></label></div><div class="muted">${e[2]}</div></div>`).join('');
+  exercises.forEach((e,i)=>$('e'+i).onchange=ev=>{data.exercise[e[0]]=ev.target.checked;save();updateStats();});
+}
+function renderReview(){
+  const r=data.review[week]||[];
+  $('reviewTasks').innerHTML=reviews.map((x,i)=>`<div class="task"><input type="checkbox" id="r${i}" ${r[i]?'checked':''}><label for="r${i}">${x}</label></div>`).join('');
+  const m=data.measure[week]||{};
+  $('weight').value=m.weight||''; $('waist').value=m.waist||''; $('weekNote').value=m.note||'';
+  reviews.forEach((_,i)=>$('r'+i).onchange=e=>{let a=data.review[week]||Array(7).fill(false);a[i]=e.target.checked;data.review[week]=a;save();});
+}
+function renderAll(){renderDaily();renderExercises();renderReview();}
+
+$('weekSelect').onchange=e=>{week=+e.target.value;renderDaily();renderReview();};
+$('daySelect').onchange=e=>{day=e.target.value;renderDaily();};
+$('clearDay').onclick=()=>{
+  if(confirm('Làm mới checklist và ghi chú của ngày đang chọn?')){
+    delete data.daily[dayKey()]; delete data.notes[dayKey()]; save(); renderDaily();
+  }
+};
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));
+  document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id===b.dataset.tab));
+  if(b.dataset.tab==='review') renderReview();
+});
+$('saveReview').onclick=()=>{
+  data.measure[week]={weight:$('weight').value,waist:$('waist').value,note:$('weekNote').value};
+  save(); alert('Đã lưu tổng kết tuần '+week);
+};
+$('exportData').onclick=()=>{
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download='du-lieu-lo-trinh-12-tuan.json'; a.click(); URL.revokeObjectURL(a.href);
+};
+$('resetAll').onclick=()=>{
+  if(confirm('Bạn chắc chắn muốn xóa toàn bộ checklist, ghi chú và số đo đã lưu?')){
+    data=emptyData(); week=1; $('weekSelect').value=1; renderAll(); save();
+  }
+};
+$('loginBtn').onclick=async()=>{
+  try { await signInWithPopup(auth,provider); }
+  catch(error) {
+    console.error(error);
+    setStatus('Đăng nhập chưa thành công: '+(error.code||error.message));
+    alert('Không đăng nhập được. Hãy kiểm tra Authorized domains trong Firebase Authentication. Chi tiết: '+(error.code||error.message));
+  }
+};
+$('logoutBtn').onclick=async()=>{
+  try { await signOut(auth); }
+  catch(error){console.error(error);setStatus('Không đăng xuất được: '+error.message);}
+};
+
+onAuthStateChanged(auth, async user=>{
+  currentUser=user; cloudReady=false;
+  if(unsubscribeSnapshot){unsubscribeSnapshot();unsubscribeSnapshot=null;}
+  $('loginBtn').hidden=!!user; $('logoutBtn').hidden=!user;
+
+  if(!user){
+    setStatus('Chưa đăng nhập — dữ liệu hiện chỉ lưu trên thiết bị này.');
+    return;
+  }
+
+  setStatus('Đã đăng nhập '+(user.email||'Google')+'. Đang tải dữ liệu đồng bộ...');
+  const ref=doc(db,'users',user.uid,'appData','main');
+  try {
+    const initial=await getDoc(ref);
+    if(!initial.exists()){
+      // Lần đầu: giữ dữ liệu cũ trong localStorage và đưa bản đó lên cloud.
+      await setDoc(ref,{data,updatedAt:Date.now()});
+    } else if(initial.data()?.data) {
+      applyingRemote=true;
+      data={...emptyData(),...initial.data().data};
+      data.daily??={}; data.exercise??={}; data.review??={}; data.notes??={}; data.measure??={};
+      saveLocal(); renderAll();
+      applyingRemote=false;
+    }
+
+    cloudReady=true;
+    unsubscribeSnapshot=onSnapshot(ref,snapshot=>{
+      if(!snapshot.exists() || !snapshot.data()?.data) return;
+      applyingRemote=true;
+      data={...emptyData(),...snapshot.data().data};
+      data.daily??={}; data.exercise??={}; data.review??={}; data.notes??={}; data.measure??={};
+      saveLocal(); renderAll();
+      applyingRemote=false;
+      setStatus('Đã đồng bộ với tài khoản '+(user.email||'Google')+'.');
+    },error=>{
+      console.error(error);
+      setStatus('Lỗi đồng bộ: '+(error.code||error.message)+' — kiểm tra Firestore Rules.');
+    });
+  } catch(error) {
+    applyingRemote=false; cloudReady=false;
+    console.error(error);
+    setStatus('Không tải được dữ liệu: '+(error.code||error.message)+' — kiểm tra Firestore Rules.');
+  }
+});
+
+renderAll();
+</script></body></html>
