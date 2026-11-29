@@ -4,6 +4,9 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <meta name="theme-color" content="#163d32">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
 <title>12 tuần thay đổi bản thân</title>
@@ -152,6 +155,28 @@ details.guide ol{padding-left:22px;margin:0 0 10px}
 .tab:hover{border:0}
 .tab.active{background:var(--soft);color:var(--green-d);border:0}
 }
+/* Chỉnh sửa checklist, biểu đồ, toast */
+.weekbar input.select{min-height:40px}
+.task-tools{margin-top:12px}
+.task-editor{margin-top:12px;padding:14px;background:#f6f8f7;border:1px solid var(--line);border-radius:12px}
+.te-row{display:grid;grid-template-columns:1fr 1.6fr auto;gap:8px;margin-bottom:8px}
+.te-row input{font:inherit;border:1px solid #d5ddd8;border-radius:10px;padding:8px 10px;background:#fff;color:var(--ink);min-width:0;width:100%}
+.te-row.off input{opacity:.55}
+.chart h3{margin:16px 0 4px}
+.chart-svg{display:block;width:100%;height:auto}
+.chart-svg line{stroke:var(--line)}
+.chart-svg text{fill:var(--muted);font-size:11px}
+.chart-svg path{fill:none;stroke:var(--green);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.chart-svg circle{fill:#fff;stroke:var(--green);stroke-width:2.5}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:50;display:flex;align-items:center;gap:12px;max-width:min(92vw,460px);padding:11px 14px;background:#1c2420;color:#fff;border-radius:12px;box-shadow:0 8px 28px #10201a40;font-size:14px;line-height:1.4}
+.toast-btn{font:inherit;font-weight:700;color:#8fe0b8;background:none;border:0;cursor:pointer;padding:4px 2px;white-space:nowrap}
+@media(max-width:650px){
+.te-row{grid-template-columns:1fr auto}
+.te-row .te-title{grid-column:1;grid-row:1}
+.te-row button{grid-column:2;grid-row:1}
+.te-row .te-desc{grid-column:1/-1;grid-row:2}
+.toast{bottom:calc(82px + env(safe-area-inset-bottom))}
+}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style></head>
 <body><main class="wrap">
@@ -169,11 +194,13 @@ details.guide ol{padding-left:22px;margin:0 0 10px}
   <p class="muted sync-note">Sau khi đăng nhập cùng một tài khoản Google trên điện thoại và máy tính, checklist sẽ đồng bộ qua Internet.</p>
 </section>
 
-<div class="stats"><div class="stat"><strong id="todayPct">0%</strong><span>Hoàn thành hôm nay</span></div><div class="stat"><strong id="weekPct">0/7</strong><span>Buổi vận động trong tuần</span></div><div class="stat"><strong id="streakCount">0</strong><span>Việc đã tích hôm nay</span></div></div>
+<div class="stats"><div class="stat"><strong id="todayPct">0%</strong><span>Hoàn thành hôm nay</span></div><div class="stat"><strong id="weekPct">0/7</strong><span>Buổi vận động trong tuần</span></div><div class="stat"><strong id="streakCount">0</strong><span id="streakLabel">Chuỗi ngày liên tiếp</span></div></div>
 <nav class="tabs" aria-label="Điều hướng"><button class="tab active" data-tab="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg><span class="full">Hôm nay</span><span class="short">Hôm nay</span></button><button class="tab" data-tab="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg><span class="full">Lộ trình 12 tuần</span><span class="short">Lộ trình</span></button><button class="tab" data-tab="exercise"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8v8M3 10v4M18 8v8M21 10v4M6 12h12"/></svg><span class="full">Lịch tập</span><span class="short">Lịch tập</span></button><button class="tab" data-tab="schedule"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span class="full">Thời gian biểu</span><span class="short">Thời gian</span></button><button class="tab" data-tab="review"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg><span class="full">Tổng kết tuần</span><span class="short">Tổng kết</span></button></nav>
-<section id="today" class="section active"><div class="panel"><div class="row"><div><h2>Checklist hằng ngày</h2><div class="muted">Chọn ngày và tuần để ghi nhận tiến độ.</div></div><span class="pill" id="todayCount">0/8</span></div><div class="weekbar"><label>Tuần <select class="select" id="weekSelect"></select></label><label>Ngày <select class="select" id="daySelect"><option>Thứ 2</option><option>Thứ 3</option><option>Thứ 4</option><option>Thứ 5</option><option>Thứ 6</option><option>Thứ 7</option><option>Chủ nhật</option></select></label></div><div class="progress"><i id="todayBar"></i></div><div id="dailyTasks"></div><h3 class="mt">Ghi chú hôm nay</h3><textarea id="dailyNote" placeholder="Hôm nay mình đã làm được gì? Điều gì cần cải thiện?"></textarea><div class="row" style="margin-top:12px"><span class="muted">Dữ liệu được lưu trên trình duyệt này.</span><button class="btn" id="clearDay">Làm mới ngày đang chọn</button></div></div></section>
+<section id="today" class="section active"><div class="panel"><div class="row"><div><h2>Checklist hằng ngày</h2><div class="muted">Chọn ngày và tuần để ghi nhận tiến độ.</div></div><span class="pill" id="todayCount">0/8</span></div><div class="weekbar"><label>Tuần <select class="select" id="weekSelect"></select></label><label>Ngày <select class="select" id="daySelect"><option>Thứ 2</option><option>Thứ 3</option><option>Thứ 4</option><option>Thứ 5</option><option>Thứ 6</option><option>Thứ 7</option><option>Chủ nhật</option></select></label><button class="btn" id="goToday" type="button">Về hôm nay</button></div><div class="weekbar"><label>Ngày bắt đầu kế hoạch <input class="select" type="date" id="startDate"></label></div><div class="progress"><i id="todayBar"></i></div><div id="dailyTasks"></div>
+<div class="task-tools"><button class="btn" type="button" id="editTasksBtn">Chỉnh sửa danh sách việc</button></div>
+<div id="taskEditor" class="task-editor" hidden><p class="muted">Sửa tên, mô tả hoặc ẩn việc không cần nữa. Việc bị ẩn không tính vào tiến độ; dữ liệu các ngày cũ vẫn được giữ.</p><div id="taskEditorList"></div><button class="btn" type="button" id="addTask">+ Thêm việc</button></div><h3 class="mt">Ghi chú hôm nay</h3><textarea id="dailyNote" placeholder="Hôm nay mình đã làm được gì? Điều gì cần cải thiện?"></textarea><div class="row" style="margin-top:12px"><span class="muted">Dữ liệu được lưu trên trình duyệt này.</span><button class="btn" id="clearDay">Làm mới ngày đang chọn</button></div></div></section>
 <section id="plan" class="section"><div class="panel"><h2>Lộ trình phát triển 12 tuần</h2><p class="muted">Tăng dần theo sức của bạn. Nếu thấy quá tải, giữ nguyên mức hiện tại thêm một tuần.</p><div class="grid"><article class="phase"><span class="pill">Tuần 1–4</span><h3>1. Xây nền tảng</h3><ul><li>Học 25–60 phút/ngày.</li><li>Mỗi tuần tạo một sản phẩm nhỏ.</li><li>Đọc <i>Thay đổi tí hon – Hiệu quả bất ngờ</i>, 15 phút/ngày.</li><li>Tập sức mạnh 2 buổi/tuần.</li><li>Đi bộ 15–25 phút/ngày.</li></ul></article><article class="phase"><span class="pill">Tuần 5–8</span><h3>2. Tăng tốc</h3><ul><li>Học 60–90 phút/ngày.</li><li>Bắt đầu hoàn thiện portfolio.</li><li>Đọc <i>Tâm lý học thành công</i>.</li><li>Tập sức mạnh 3 buổi/tuần.</li><li>Đi bộ 25–30 phút/ngày.</li></ul></article><article class="phase"><span class="pill">Tuần 9–12</span><h3>3. Củng cố</h3><ul><li>Hướng tới 90–120 phút học/ngày nếu phù hợp.</li><li>Chọn lọc sản phẩm cho portfolio.</li><li>Đọc <i>Làm ra làm, chơi ra chơi</i>.</li><li>Tập sức mạnh 3 buổi/tuần.</li><li>Đi bộ 30–40 phút/ngày.</li></ul></article></div></div><div class="panel"><h3>Nguyên tắc duy trì</h3><ul><li>Ngày khó khăn: học 15 phút, đọc 2 trang, đi bộ 10 phút.</li><li>Bỏ lỡ một ngày thì hôm sau quay lại bình thường, không tập bù.</li><li>Ưu tiên đều đặn hơn là cố quá sức.</li><li>Mỗi tuần tạo ra một kết quả cụ thể, dù nhỏ.</li></ul></div></section>
-<section id="exercise" class="section"><div class="panel"><div class="row"><div><h2>Lịch vận động trong tuần</h2><div class="muted">Đánh dấu sau khi hoàn thành.</div></div><span class="pill" id="exerciseCount">0/7</span></div><div class="progress"><i id="exerciseBar"></i></div><div id="exerciseDays"></div><p class="muted">Bài tập sức mạnh gợi ý: squat ghế, chống đẩy tường, glute bridge, bird dog và dead bug. Khởi động 5–7 phút; tập nhẹ, đúng kỹ thuật. Nghỉ nếu đau bất thường, chóng mặt hoặc khó thở khác thường.</p></div></section>
+<section id="exercise" class="section"><div class="panel"><div class="row"><div><h2>Lịch vận động trong tuần</h2><div class="muted">Đánh dấu sau khi hoàn thành.</div></div><span class="pill" id="exerciseCount">0/7</span></div><div class="weekbar"><label>Tuần <select class="select" id="exWeekSelect"></select></label></div><div class="progress"><i id="exerciseBar"></i></div><div id="exerciseDays"></div><p class="muted">Bài tập sức mạnh gợi ý: squat ghế, chống đẩy tường, glute bridge, bird dog và dead bug. Khởi động 5–7 phút; tập nhẹ, đúng kỹ thuật. Nghỉ nếu đau bất thường, chóng mặt hoặc khó thở khác thường.</p></div></section>
 
 <section id="schedule" class="section">
   <div class="panel">
@@ -210,6 +237,11 @@ details.guide ol{padding-left:22px;margin:0 0 10px}
             <label><input type="radio" name="eventRepeat" value="none" checked><span>Không lặp</span></label>
           </div>
         </div>
+        <div class="wide" id="repeatUntilWrap" hidden>
+          <label for="eventRepeatUntil">Lặp đến ngày (không bắt buộc)</label>
+          <input id="eventRepeatUntil" type="date">
+          <div class="schedule-actions"><button class="btn" type="button" id="untilTwelveWeeks">Đủ 12 tuần từ ngày bắt đầu</button><span class="muted">Để trống nếu muốn lặp mãi.</span></div>
+        </div>
         <div><label for="eventReminder">Nhắc trước</label><select id="eventReminder"><option value="0">Đúng giờ</option><option value="5">5 phút</option><option value="10" selected>10 phút</option><option value="15">15 phút</option><option value="30">30 phút</option></select></div>
         <div class="wide"><label for="eventNote">Ghi chú (không bắt buộc)</label><textarea id="eventNote" rows="2" placeholder="Chuẩn bị tài liệu, dụng cụ..."></textarea></div>
       </div>
@@ -235,9 +267,11 @@ details.guide ol{padding-left:22px;margin:0 0 10px}
   </details>
 </section>
 
-<section id="review" class="section"><div class="panel"><h2>Tổng kết cuối tuần</h2><p class="muted">Dành 10 phút vào Chủ nhật để nhìn lại, không tự trách nếu chưa đạt.</p><div id="reviewTasks"></div><h3 class="mt">Theo dõi cơ thể</h3><div class="fieldgrid"><div><label for="weight">Cân nặng (kg)</label><input id="weight" type="number" step="0.1" placeholder="Ví dụ: 83"></div><div><label for="waist">Vòng eo (cm)</label><input id="waist" type="number" step="0.1" placeholder="Đo mỗi 2 tuần"></div></div><p class="muted">Cân vào buổi sáng trong điều kiện tương tự. Đo vòng eo mỗi 2 tuần để theo dõi xu hướng, không cần cân đo mỗi ngày.</p><label for="weekNote">Ghi chú / mục tiêu tuần tới</label><textarea id="weekNote" placeholder="Tuần này mình làm tốt điều gì? Tuần tới sẽ cải thiện điều gì?"></textarea><div class="row" style="margin-top:12px;flex-wrap:wrap"><button class="btn primary" id="saveReview">Lưu tổng kết</button><button class="btn" id="exportData">Xuất bản sao dữ liệu</button><button class="btn danger" id="resetAll">Xóa toàn bộ dữ liệu</button></div></div></section>
+<section id="review" class="section"><div class="panel"><h2>Tổng kết cuối tuần</h2><p class="muted">Dành 10 phút vào Chủ nhật để nhìn lại, không tự trách nếu chưa đạt.</p><div id="reviewTasks"></div><h3 class="mt">Theo dõi cơ thể</h3><div class="fieldgrid"><div><label for="weight">Cân nặng (kg)</label><input id="weight" type="number" step="0.1" placeholder="Ví dụ: 83"></div><div><label for="waist">Vòng eo (cm)</label><input id="waist" type="number" step="0.1" placeholder="Đo mỗi 2 tuần"></div></div><p class="muted">Cân vào buổi sáng trong điều kiện tương tự. Đo vòng eo mỗi 2 tuần để theo dõi xu hướng, không cần cân đo mỗi ngày.</p><div id="measureChart" class="chart"></div><label for="weekNote">Ghi chú / mục tiêu tuần tới</label><textarea id="weekNote" placeholder="Tuần này mình làm tốt điều gì? Tuần tới sẽ cải thiện điều gì?"></textarea><div class="row" style="margin-top:12px;flex-wrap:wrap"><button class="btn primary" id="saveReview">Lưu tổng kết</button><button class="btn" id="exportData">Xuất bản sao dữ liệu</button><button class="btn" id="importData" type="button">Nhập dữ liệu từ tệp</button><input type="file" id="importFile" accept="application/json,.json" hidden><button class="btn danger" id="resetAll">Xóa toàn bộ dữ liệu</button></div></div></section>
 <div class="footer">Dữ liệu checklist và thời gian biểu được đồng bộ qua Firebase. Google Calendar được đồng bộ riêng khi bạn cấp quyền và nhấn Đồng bộ ngay.</div>
 </main>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden><span id="toastText"></span><button class="toast-btn" id="toastAction" type="button" hidden></button></div>
+<script>if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 
 <!-- Firebase SDK: dùng trực tiếp trên GitHub Pages, không cần cài npm. -->
 <script type="module">
@@ -298,18 +332,78 @@ const reviews=[
 ];
 
 const KEY='twelveWeekPersonalPlan_v1';
-const emptyData=()=>({daily:{},exercise:{},review:{},notes:{},measure:{},schedule:[],calendarDeletedEventIds:[]});
+const SYNC_KEY='twelveWeekPersonalPlan_syncedUid';
+const DAY_NAMES=['Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7','Chủ nhật'];
+const emptyData=()=>({daily:{},exercise:{},review:{},notes:{},measure:{},schedule:[],calendarDeletedEventIds:[],startDate:'',dailyTasks:[]});
+const $=id=>document.getElementById(id);
+
+// ---- Thông báo nhỏ (thay alert) ----
+let toastTimer=null;
+function hideToast(){$('toast').hidden=true;}
+function toast(message,actionLabel,onAction,ms=4000){
+  $('toastText').textContent=message;
+  const btn=$('toastAction'); btn.hidden=!actionLabel; btn.textContent=actionLabel||'';
+  btn.onclick=()=>{hideToast();if(onAction)onAction();};
+  $('toast').hidden=false; clearTimeout(toastTimer); toastTimer=setTimeout(hideToast,ms);
+}
+
+// ---- Ngày bắt đầu kế hoạch: tuần 1 bắt đầu từ Thứ 2 của tuần chứa ngày bắt đầu ----
+function mondayOf(dateStr){const d=new Date(dateStr+'T00:00:00');d.setDate(d.getDate()-((d.getDay()+6)%7));return d;}
+function todayPosition(startDate){
+  if(!startDate)return null;
+  const start=mondayOf(startDate); if(Number.isNaN(start.getTime()))return null;
+  const n=new Date(), t=new Date(n.getFullYear(),n.getMonth(),n.getDate());
+  const diff=Math.round((t-start)/86400000);
+  if(diff<0)return {week:1,day:DAY_NAMES[0]};
+  return {week:Math.min(12,Math.floor(diff/7)+1),day:DAY_NAMES[(t.getDay()+6)%7]};
+}
+const stable=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort(([x],[y])=>x<y?-1:x>y?1:0)):v);
+
+function normalizeData(raw){
+  const d={...emptyData(),...(raw&&typeof raw==='object'&&!Array.isArray(raw)?raw:{})};
+  ['daily','exercise','review','notes','measure'].forEach(k=>{if(!d[k]||typeof d[k]!=='object'||Array.isArray(d[k]))d[k]={};});
+  if(!Array.isArray(d.schedule))d.schedule=[];
+  if(!Array.isArray(d.calendarDeletedEventIds))d.calendarDeletedEventIds=[];
+  if(!Array.isArray(d.dailyTasks))d.dailyTasks=[];
+  if(typeof d.startDate!=='string')d.startDate='';
+  // Lịch tập cũ chỉ lưu theo tên thứ (không có tuần): chuyển vào tuần hiện tại.
+  const legacyWeek=todayPosition(d.startDate)?.week||1;
+  Object.keys(d.exercise).forEach(k=>{
+    if(/^\d+-/.test(k))return;
+    if(d.exercise[k]&&DAY_NAMES.includes(k))d.exercise[legacyWeek+'-'+k]=true;
+    delete d.exercise[k];
+  });
+  return d;
+}
+// Gộp dữ liệu trên máy với dữ liệu trên cloud (lần đầu đăng nhập trên thiết bị này).
+function mergeData(local,remote){
+  const L=normalizeData(local),R=normalizeData(remote),m=normalizeData(R);
+  const orArr=(a=[],b=[])=>Array.from({length:Math.max(a.length,b.length)},(_,i)=>!!(a[i]||b[i]));
+  Object.keys(L.daily).forEach(k=>{m.daily[k]=orArr(R.daily[k],L.daily[k]);});
+  Object.keys(L.review).forEach(k=>{m.review[k]=orArr(R.review[k],L.review[k]);});
+  Object.keys(L.exercise).forEach(k=>{if(L.exercise[k])m.exercise[k]=true;});
+  Object.keys(L.notes).forEach(k=>{if(!R.notes[k])m.notes[k]=L.notes[k];});
+  Object.keys(L.measure).forEach(k=>{
+    const remoteFields=Object.fromEntries(Object.entries(R.measure[k]||{}).filter(([,v])=>v));
+    m.measure[k]={...L.measure[k],...remoteFields};
+  });
+  const ids=new Set(m.schedule.map(x=>x.id));
+  L.schedule.forEach(x=>{if(!ids.has(x.id))m.schedule.push(x);});
+  m.schedule.forEach(x=>{if(!x.googleEventId){const l=L.schedule.find(y=>y.id===x.id);if(l?.googleEventId)x.googleEventId=l.googleEventId;}});
+  m.calendarDeletedEventIds=[...new Set([...R.calendarDeletedEventIds,...L.calendarDeletedEventIds])];
+  if(!m.startDate)m.startDate=L.startDate;
+  if(!m.dailyTasks.length)m.dailyTasks=L.dailyTasks;
+  return m;
+}
+
 let data=emptyData();
-try {
-  const saved=JSON.parse(localStorage.getItem(KEY)||'{}');
-  data={...emptyData(),...saved};
-  data.daily??={}; data.exercise??={}; data.review??={}; data.notes??={}; data.measure??={}; data.schedule??=[]; data.calendarDeletedEventIds??=[]; data.schedule??=[];
-} catch { data=emptyData(); }
+try { data=normalizeData(JSON.parse(localStorage.getItem(KEY)||'{}')); } catch { data=emptyData(); }
 
 let week=1, day='Thứ 2', currentUser=null, cloudReady=false;
 let unsubscribeSnapshot=null, saveTimer=null, applyingRemote=false;
-const $=id=>document.getElementById(id);
+{const pos=todayPosition(data.startDate); if(pos){week=pos.week;day=pos.day;}}
 const dayKey=()=>`${week}-${day}`;
+const exKey=name=>`${week}-${name}`;
 const setStatus=(message)=>{$('syncStatus').textContent=message;};
 const saveLocal=()=>localStorage.setItem(KEY,JSON.stringify(data));
 
@@ -330,30 +424,98 @@ function save(){
   },700);
 }
 
-for(let i=1;i<=12;i++) $('weekSelect').add(new Option(i,i));
-$('weekSelect').value=week;
+for(let i=1;i<=12;i++){$('weekSelect').add(new Option(i,i));$('exWeekSelect').add(new Option(i,i));}
+function syncSelectors(){$('weekSelect').value=week;$('exWeekSelect').value=week;$('daySelect').value=day;}
+function goTo(newWeek,newDay){week=newWeek;day=newDay;syncSelectors();renderDaily();renderExercises();renderReview();}
+function applyData(next,jumpToToday){
+  data=next; saveLocal();
+  if(jumpToToday){const pos=todayPosition(data.startDate); if(pos){week=pos.week;day=pos.day;}}
+  syncSelectors(); $('startDate').value=data.startDate||'';
+  renderAll();
+}
+syncSelectors();
+
+// ---- Checklist hằng ngày (có thể sửa / thêm / ẩn) ----
+const defaultTasks=()=>daily.map(t=>({t:t[0],d:t[1],off:false}));
+const getTasks=()=>data.dailyTasks.length?data.dailyTasks:defaultTasks();
+const materializeTasks=()=>{if(!data.dailyTasks.length)data.dailyTasks=defaultTasks();return data.dailyTasks;};
+const doneCount=(checks,tasks)=>tasks.reduce((n,t,i)=>n+(!t.off&&checks&&checks[i]?1:0),0);
 
 function renderDaily(){
-  const k=dayKey(), checks=data.daily[k]||[];
-  $('dailyTasks').innerHTML=daily.map((t,i)=>`<div class="task"><input type="checkbox" id="d${i}" ${checks[i]?'checked':''}><label for="d${i}"><b>${t[0]}</b><small>${t[1]}</small></label></div>`).join('');
-  daily.forEach((_,i)=>$('d'+i).addEventListener('change',e=>{
-    let a=data.daily[k]||Array(8).fill(false); a[i]=e.target.checked; data.daily[k]=a; save(); updateStats();
+  const k=dayKey(), checks=data.daily[k]||[], tasks=getTasks();
+  const idx=tasks.map((_,i)=>i).filter(i=>!tasks[i].off);
+  $('dailyTasks').innerHTML=idx.length?idx.map(i=>{
+    const t=tasks[i];
+    return `<div class="task"><input type="checkbox" id="d${i}" ${checks[i]?'checked':''}><label for="d${i}"><b>${escapeHtml(t.t)||'(Chưa đặt tên)'}</b>${t.d?`<small>${escapeHtml(t.d)}</small>`:''}</label></div>`;
+  }).join(''):'<p class="muted">Chưa có việc nào. Hãy thêm ở mục “Chỉnh sửa danh sách việc”.</p>';
+  idx.forEach(i=>$('d'+i).addEventListener('change',e=>{
+    const a=[...(data.daily[k]||[])]; while(a.length<tasks.length)a.push(false);
+    a[i]=e.target.checked; data.daily[k]=a; save(); updateStats();
   }));
   $('dailyNote').value=data.notes[k]||'';
   $('dailyNote').oninput=e=>{data.notes[k]=e.target.value;save();};
   updateStats();
 }
+function streakDays(){
+  if(!data.startDate)return null;
+  const start=mondayOf(data.startDate); if(Number.isNaN(start.getTime()))return null;
+  const tasks=getTasks(), total=tasks.filter(t=>!t.off).length; if(!total)return 0;
+  const need=Math.ceil(total/2);
+  const isDone=date=>{
+    const diff=Math.round((date-start)/86400000); if(diff<0||diff>=84)return false;
+    const k=(Math.floor(diff/7)+1)+'-'+DAY_NAMES[(date.getDay()+6)%7];
+    return doneCount(data.daily[k],tasks)>=need;
+  };
+  const n=new Date(), d=new Date(n.getFullYear(),n.getMonth(),n.getDate());
+  if(!isDone(d))d.setDate(d.getDate()-1);
+  let s=0; while(isDone(d)){s++;d.setDate(d.getDate()-1);}
+  return s;
+}
 function updateStats(){
-  const a=data.daily[dayKey()]||[], n=a.filter(Boolean).length, p=Math.round(n/8*100);
-  $('todayPct').textContent=p+'%'; $('todayCount').textContent=n+'/8';
-  $('streakCount').textContent=n; $('todayBar').style.width=p+'%';
-  const en=Object.values(data.exercise).filter(Boolean).length;
+  const tasks=getTasks(), total=tasks.filter(t=>!t.off).length;
+  const n=doneCount(data.daily[dayKey()],tasks), p=total?Math.round(n/total*100):0;
+  $('todayPct').textContent=p+'%'; $('todayCount').textContent=n+'/'+total; $('todayBar').style.width=p+'%';
+  const s=streakDays();
+  $('streakCount').textContent=s===null?'—':s;
+  $('streakLabel').textContent=s===null?'Chọn ngày bắt đầu để tính chuỗi ngày':'Ngày liên tiếp đạt ≥ 50% việc';
+  const en=exercises.filter(e=>data.exercise[exKey(e[0])]).length;
   $('weekPct').textContent=en+'/7'; $('exerciseCount').textContent=en+'/7';
   $('exerciseBar').style.width=(en/7*100)+'%';
 }
+function renderTaskEditor(){
+  const tasks=getTasks();
+  $('taskEditorList').innerHTML=tasks.map((t,i)=>`<div class="te-row${t.off?' off':''}"><input class="te-title" data-i="${i}" value="${escapeHtml(t.t)}" maxlength="60" aria-label="Tên việc ${i+1}" placeholder="Tên việc"><input class="te-desc" data-i="${i}" value="${escapeHtml(t.d)}" maxlength="140" aria-label="Mô tả việc ${i+1}" placeholder="Mô tả (không bắt buộc)"><button class="btn" type="button" data-toggle-task="${i}">${t.off?'Hiện':'Ẩn'}</button></div>`).join('');
+  document.querySelectorAll('.te-title').forEach(inp=>inp.oninput=()=>{materializeTasks()[+inp.dataset.i].t=inp.value;save();renderDaily();});
+  document.querySelectorAll('.te-desc').forEach(inp=>inp.oninput=()=>{materializeTasks()[+inp.dataset.i].d=inp.value;save();renderDaily();});
+  document.querySelectorAll('[data-toggle-task]').forEach(btn=>btn.onclick=()=>{
+    const t=materializeTasks()[+btn.dataset.toggleTask]; t.off=!t.off; save(); renderTaskEditor(); renderDaily();
+  });
+}
+
 function renderExercises(){
-  $('exerciseDays').innerHTML=exercises.map((e,i)=>`<div class="day"><div class="task" style="border:0;padding:0"><input type="checkbox" id="e${i}" ${data.exercise[e[0]]?'checked':''}><label for="e${i}"><b>${e[0]} · ${e[1]}</b></label></div><div class="muted">${e[2]}</div></div>`).join('');
-  exercises.forEach((e,i)=>$('e'+i).onchange=ev=>{data.exercise[e[0]]=ev.target.checked;save();updateStats();});
+  $('exerciseDays').innerHTML=exercises.map((e,i)=>`<div class="day"><div class="task" style="border:0;padding:0"><input type="checkbox" id="e${i}" ${data.exercise[exKey(e[0])]?'checked':''}><label for="e${i}"><b>${e[0]} · ${e[1]}</b></label></div><div class="muted">${e[2]}</div></div>`).join('');
+  exercises.forEach((e,i)=>$('e'+i).onchange=ev=>{data.exercise[exKey(e[0])]=ev.target.checked;save();updateStats();});
+  updateStats();
+}
+
+// ---- Tổng kết tuần + biểu đồ số đo ----
+function chartSvg(points,unit){
+  if(points.length<2)return '<p class="muted">Nhập số đo ở ít nhất 2 tuần (rồi nhấn “Lưu tổng kết”) để xem biểu đồ.</p>';
+  const W=560,H=180,L=44,R=16,T=16,B=28;
+  const vs=points.map(p=>p.v), lo=Math.min(...vs), hi=Math.max(...vs);
+  const span=(hi-lo)||1, vmin=lo-span*.2, vmax=hi+span*.2;
+  const x=w=>L+(w-1)/11*(W-L-R), y=v=>T+(1-(v-vmin)/(vmax-vmin))*(H-T-B);
+  const f=v=>String(Math.round(v*10)/10), p1=v=>v.toFixed(1);
+  const path=points.map((p,i)=>(i?'L':'M')+p1(x(p.w))+' '+p1(y(p.v))).join(' ');
+  const labels=Array.from({length:12},(_,i)=>i+1).map(w=>`<text x="${p1(x(w))}" y="${H-8}" text-anchor="middle">T${w}</text>`).join('');
+  const dots=points.map(p=>`<circle cx="${p1(x(p.w))}" cy="${p1(y(p.v))}" r="4"><title>Tuần ${p.w}: ${f(p.v)} ${unit}</title></circle>`).join('');
+  const first=points[0], last=points[points.length-1], diff=Math.round((last.v-first.v)*10)/10;
+  const sign=diff>0?'+':diff<0?'−':'';
+  return `<svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Biểu đồ ${unit} theo tuần"><line x1="${L}" x2="${W-R}" y1="${p1(y(hi))}" y2="${p1(y(hi))}"/><line x1="${L}" x2="${W-R}" y1="${p1(y(lo))}" y2="${p1(y(lo))}"/><text x="${L-6}" y="${p1(y(hi)+4)}" text-anchor="end">${f(hi)}</text><text x="${L-6}" y="${p1(y(lo)+4)}" text-anchor="end">${f(lo)}</text><path d="${path}"/>${dots}${labels}</svg><div class="muted">Từ tuần ${first.w} đến tuần ${last.w}: ${sign}${Math.abs(diff)} ${unit}</div>`;
+}
+function renderMeasureChart(){
+  const pts=key=>Array.from({length:12},(_,i)=>i+1).map(w=>({w,v:parseFloat(String(data.measure[w]?.[key]).replace(',','.'))})).filter(p=>Number.isFinite(p.v));
+  $('measureChart').innerHTML='<h3>Cân nặng (kg)</h3>'+chartSvg(pts('weight'),'kg')+'<h3>Vòng eo (cm)</h3>'+chartSvg(pts('waist'),'cm');
 }
 function renderReview(){
   const r=data.review[week]||[];
@@ -361,6 +523,7 @@ function renderReview(){
   const m=data.measure[week]||{};
   $('weight').value=m.weight||''; $('waist').value=m.waist||''; $('weekNote').value=m.note||'';
   reviews.forEach((_,i)=>$('r'+i).onchange=e=>{let a=data.review[week]||Array(7).fill(false);a[i]=e.target.checked;data.review[week]=a;save();});
+  renderMeasureChart();
 }
 
 // THỜI GIAN BIỂU: dữ liệu được lưu chung trong LocalStorage và Firestore.
@@ -388,6 +551,32 @@ function resetScheduleForm(){
   $('scheduleFormTitle').textContent='Thêm công việc mới';
   $('saveScheduleBtn').textContent='Lưu công việc';
   $('cancelScheduleEdit').hidden=true;
+  updateRepeatUntil();
+}
+function updateRepeatUntil(){
+  const on=getRepeat()!=='none';
+  $('repeatUntilWrap').hidden=!on;
+  if(!on)$('eventRepeatUntil').value='';
+}
+const fmtDate=s=>s?String(s).split('-').reverse().join('/'):'';
+function occursOn(item,d){
+  const start=new Date(item.date+'T00:00:00'),day0=new Date(d.getFullYear(),d.getMonth(),d.getDate()),w=day0.getDay();
+  if(day0<start)return false;
+  if(item.repeatUntil&&day0>new Date(item.repeatUntil+'T00:00:00'))return false;
+  switch(repeatKey(item)){
+    case 'daily':return true;
+    case 'weekdays':return w>=1&&w<=5;
+    case 'weekly':return w===start.getDay();
+    default:return day0.getTime()===start.getTime();
+  }
+}
+function recurrenceFor(item){
+  // UNTIL tính theo UTC: 16:59:59Z = 23:59:59 giờ Việt Nam (+07:00) của ngày kết thúc.
+  const until=item.repeatUntil?';UNTIL='+item.repeatUntil.replace(/-/g,'')+'T165959Z':'';
+  if(item.repeat==='daily')return ['RRULE:FREQ=DAILY'+until];
+  if(item.repeat==='weekly')return ['RRULE:FREQ=WEEKLY'+until];
+  if(item.repeat==='weekdays')return ['RRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR'+until];
+  return null;
 }
 function renderSchedule(){
   const items=[...(data.schedule||[])].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
@@ -397,8 +586,8 @@ function renderSchedule(){
       <div class="row" style="align-items:flex-start">
         <div style="flex:1;min-width:0">
           <h3>${escapeHtml(item.title)}</h3>
-          <div class="muted">${escapeHtml(item.date)} · ${escapeHtml(item.time)} · ${Number(item.duration)||60} phút</div>
-          <div class="muted">Nhắc trước ${Number(item.reminder)||0} phút</div>
+          <div class="muted">${escapeHtml(fmtDate(item.date))} · ${escapeHtml(item.time)} · ${Number(item.duration)||60} phút</div>
+          <div class="muted">Nhắc trước ${Number(item.reminder)||0} phút${item.repeatUntil&&repeatKey(item)!=='none'?' · Lặp đến '+escapeHtml(fmtDate(item.repeatUntil)):''}</div>
           ${item.note?`<p class="muted">${escapeHtml(item.note)}</p>`:''}
         </div>
         <span class="pill rep-${repeatKey(item)}">${escapeHtml(repeatLabel(item))}</span>
@@ -410,18 +599,23 @@ function renderSchedule(){
     </article>`).join(''):'<p class="muted">Chưa có công việc nào. Hãy thêm lịch đầu tiên ở biểu mẫu bên dưới.</p>';
   document.querySelectorAll('[data-edit-schedule]').forEach(button=>button.onclick=()=>editSchedule(button.dataset.editSchedule));
   document.querySelectorAll('[data-delete-schedule]').forEach(button=>button.onclick=()=>{
-    if(!confirm('Xóa công việc này khỏi thời gian biểu?')) return;
-    const removed=data.schedule.find(x=>x.id===button.dataset.deleteSchedule);
-    if(removed?.googleEventId){data.calendarDeletedEventIds??=[];data.calendarDeletedEventIds.push(removed.googleEventId);}
-    data.schedule=data.schedule.filter(x=>x.id!==button.dataset.deleteSchedule);
-    save();renderSchedule();
+    const removed=data.schedule.find(x=>x.id===button.dataset.deleteSchedule); if(!removed)return;
+    const index=data.schedule.indexOf(removed);
+    data.schedule=data.schedule.filter(x=>x.id!==removed.id);
+    if(removed.googleEventId){data.calendarDeletedEventIds??=[];data.calendarDeletedEventIds.push(removed.googleEventId);}
+    save();renderSchedule();scheduleAutoSync(6500);
+    toast('Đã xóa “'+removed.title+'”.','Hoàn tác',()=>{
+      data.schedule.splice(Math.min(index,data.schedule.length),0,removed);
+      if(removed.googleEventId)data.calendarDeletedEventIds=(data.calendarDeletedEventIds||[]).filter(id=>id!==removed.googleEventId);
+      save();renderSchedule();scheduleAutoSync(800);
+    },6000);
   });
 }
 function editSchedule(id){
   const item=data.schedule.find(x=>x.id===id); if(!item)return;
   editingScheduleId=id;
   $('eventTitle').value=item.title;$('eventDate').value=item.date;$('eventTime').value=item.time;
-  $('eventDuration').value=item.duration;setRepeat(item.repeat);
+  $('eventDuration').value=item.duration;setRepeat(item.repeat);updateRepeatUntil();$('eventRepeatUntil').value=item.repeatUntil||'';
   $('eventReminder').value=String(item.reminder??10);$('eventNote').value=item.note||'';
   $('scheduleFormTitle').textContent='Chỉnh sửa công việc';
   $('saveScheduleBtn').textContent='Cập nhật công việc';$('cancelScheduleEdit').hidden=false;
@@ -434,13 +628,26 @@ $('scheduleForm').addEventListener('submit',event=>{
     title:$('eventTitle').value.trim(),date:$('eventDate').value,time:$('eventTime').value,
     duration:Math.max(5,Math.min(1440,Number($('eventDuration').value)||60)),
     repeat:getRepeat(),reminder:Number($('eventReminder').value),
-    note:$('eventNote').value.trim()
+    note:$('eventNote').value.trim(),
+    repeatUntil:getRepeat()==='none'?'':$('eventRepeatUntil').value
   };
   if(!item.title||!item.date||!item.time)return;
+  if(item.repeatUntil&&item.repeatUntil<item.date){toast('Ngày kết thúc lặp phải sau hoặc bằng ngày bắt đầu.');return;}
+  // Giữ liên kết với sự kiện đã tạo trên Google Calendar khi sửa (tránh tạo trùng).
+  const previous=editingScheduleId?data.schedule.find(x=>x.id===editingScheduleId):null;
+  if(previous?.googleEventId)item.googleEventId=previous.googleEventId;
   if(editingScheduleId)data.schedule=data.schedule.map(x=>x.id===editingScheduleId?item:x);
   else data.schedule.push(item);
   save();renderSchedule();resetScheduleForm();
+  toast(calendarReady()?'Đã lưu. Đang đồng bộ Google Calendar...':'Đã lưu công việc.');
+  scheduleAutoSync(800);
 });
+document.querySelectorAll('input[name="eventRepeat"]').forEach(r=>r.onchange=updateRepeatUntil);
+$('untilTwelveWeeks').onclick=()=>{
+  const start=$('eventDate').value; if(!start){toast('Hãy chọn ngày bắt đầu trước.');return;}
+  const d=new Date(start+'T00:00:00'); d.setDate(d.getDate()+12*7-1);
+  $('eventRepeatUntil').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+};
 $('cancelScheduleEdit').onclick=resetScheduleForm;
 
 function icsEscape(value){
@@ -467,7 +674,7 @@ $('googleClientId').value=localStorage.getItem(GOOGLE_CLIENT_KEY)||'';
 $('saveGoogleClientId').onclick=()=>{
   const value=$('googleClientId').value.trim();
   if(!/^[\w.-]+\.apps\.googleusercontent\.com$/.test(value)){
-    alert('Client ID chưa đúng định dạng. Hãy dùng OAuth Client ID loại Web application.');
+    toast('Client ID chưa đúng định dạng. Hãy dùng OAuth Client ID loại Web application.',null,null,6000);
     return;
   }
   localStorage.setItem(GOOGLE_CLIENT_KEY,value);
@@ -540,19 +747,26 @@ function calendarEventFromItem(item){
     description:item.note||'Được đồng bộ từ Checklist 12 tuần.',
     start:{dateTime:dateTime(start),timeZone:tz},
     end:{dateTime:dateTime(end),timeZone:tz},
-    reminders:{useDefault:false,overrides:Number(item.reminder)>0?[{method:'popup',minutes:Number(item.reminder)}]:[]},
+    reminders:{useDefault:false,overrides:[{method:'popup',minutes:Math.max(0,Number(item.reminder)||0)}]},
     extendedProperties:{private:{checklistApp:'twelveWeekPersonalPlan',checklistItemId:item.id}}
   };
-  if(item.repeat==='daily')event.recurrence=['RRULE:FREQ=DAILY'];
-  if(item.repeat==='weekly')event.recurrence=['RRULE:FREQ=WEEKLY'];
-  if(item.repeat==='weekdays')event.recurrence=['RRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR'];
+  const recurrence=recurrenceFor(item);
+  if(recurrence)event.recurrence=recurrence;
+  else if(item.googleEventId)event.recurrence=[]; // đổi sang "Không lặp": xóa quy tắc lặp cũ trên Google Calendar
   return event;
 }
-async function syncGoogleCalendar(){
+let calendarSyncing=false,calendarSyncQueued=false,autoSyncTimer=null;
+const calendarReady=()=>!!calendarAccessToken&&Date.now()<calendarTokenExpiresAt-60000;
+// Tự đồng bộ sau khi lưu/xóa, chỉ khi đã kết nối Google Calendar trong phiên này (không mở cửa sổ cấp quyền bất ngờ).
+function scheduleAutoSync(ms=800){clearTimeout(autoSyncTimer);autoSyncTimer=setTimeout(()=>{if(calendarReady())syncGoogleCalendar(true);},ms);}
+async function syncGoogleCalendar(auto=false){
+  if(calendarSyncing){calendarSyncQueued=true;return;}
   if(!(data.schedule||[]).length&&!((data.calendarDeletedEventIds||[]).length)){
     $('calendarStatus').textContent='Chưa có công việc nào cần đồng bộ.';
+    if(!auto)toast('Chưa có công việc nào cần đồng bộ.');
     return;
   }
+  calendarSyncing=true;
   const button=$('syncCalendar');
   button.disabled=true;button.textContent='Đang đồng bộ...';
   try{
@@ -591,13 +805,15 @@ async function syncGoogleCalendar(){
       save();
     }
     $('calendarStatus').textContent=`Đồng bộ thành công: ${created} sự kiện mới, ${updated} sự kiện cập nhật, ${deleted} sự kiện đã xóa.`;
-    alert('Đã đồng bộ Google Calendar thành công!');
+    toast(auto?'Đã tự động đồng bộ Google Calendar.':'Đã đồng bộ Google Calendar thành công.');
   }catch(error){
     console.error(error);
     $('calendarStatus').textContent='Chưa đồng bộ được: '+error.message;
-    alert('Lỗi đồng bộ Google Calendar: '+error.message);
+    toast('Lỗi đồng bộ Google Calendar: '+error.message,null,null,7000);
   }finally{
     button.disabled=false;button.textContent='Đồng bộ ngay';
+    calendarSyncing=false;
+    if(calendarSyncQueued){calendarSyncQueued=false;scheduleAutoSync(300);}
   }
 }
 $('connectCalendar').onclick=async()=>{
@@ -608,13 +824,13 @@ $('connectCalendar').onclick=async()=>{
   }catch(error){
     console.error(error);
     $('calendarStatus').textContent='Kết nối chưa thành công: '+error.message;
-    alert('Không kết nối được Google Calendar: '+error.message);
+    toast('Không kết nối được Google Calendar: '+error.message,null,null,6000);
   }
 };
-$('syncCalendar').onclick=syncGoogleCalendar;
+$('syncCalendar').onclick=()=>syncGoogleCalendar(false);
 
 $('enableNotifications').onclick=async()=>{
-  if(!('Notification' in window)){alert('Trình duyệt này không hỗ trợ thông báo.');return;}
+  if(!('Notification' in window)){toast('Trình duyệt này không hỗ trợ thông báo.');return;}
   const permission=await Notification.requestPermission();
   $('notificationStatus').textContent=permission==='granted'?'Đã cấp quyền thông báo. Nhắc việc trong website hoạt động khi trang đang mở.': 'Chưa được cấp quyền thông báo.';
 };
@@ -622,14 +838,19 @@ function checkScheduleReminders(){
   if(!('Notification' in window)||Notification.permission!=='granted')return;
   const now=new Date();
   (data.schedule||[]).forEach(item=>{
-    const start=new Date(item.date+'T'+item.time+':00');
-    const remindAt=new Date(start.getTime()-(Number(item.reminder)||0)*60000);
-    const delta=now.getTime()-remindAt.getTime();
-    const key='scheduleReminder:'+item.id+':'+item.date+':'+item.time;
-    if(delta>=0&&delta<60000&&!sessionStorage.getItem(key)){
-      new Notification('Sắp đến giờ: '+item.title,{body:'Bắt đầu lúc '+item.time+(item.note?' · '+item.note:''),tag:key});
-      sessionStorage.setItem(key,'1');
-    }
+    [0,1].forEach(offset=>{
+      const day0=new Date(now.getFullYear(),now.getMonth(),now.getDate()+offset);
+      if(!occursOn(item,day0))return;
+      const dayStr=day0.getFullYear()+'-'+String(day0.getMonth()+1).padStart(2,'0')+'-'+String(day0.getDate()).padStart(2,'0');
+      const start=new Date(dayStr+'T'+item.time+':00');
+      const remindAt=new Date(start.getTime()-(Number(item.reminder)||0)*60000);
+      const delta=now.getTime()-remindAt.getTime();
+      const key='scheduleReminder:'+item.id+':'+dayStr+':'+item.time;
+      if(delta>=0&&delta<60000&&!sessionStorage.getItem(key)){
+        new Notification('Sắp đến giờ: '+item.title,{body:'Bắt đầu lúc '+item.time+(item.note?' · '+item.note:''),tag:key});
+        sessionStorage.setItem(key,'1');
+      }
+    });
   });
 }
 function startScheduleReminders(){
@@ -639,8 +860,29 @@ function startScheduleReminders(){
 
 function renderAll(){renderDaily();renderExercises();renderReview();renderSchedule();}
 
-$('weekSelect').onchange=e=>{week=+e.target.value;renderDaily();renderReview();};
-$('daySelect').onchange=e=>{day=e.target.value;renderDaily();};
+$('weekSelect').onchange=e=>goTo(+e.target.value,day);
+$('exWeekSelect').onchange=e=>goTo(+e.target.value,day);
+$('daySelect').onchange=e=>goTo(week,e.target.value);
+$('goToday').onclick=()=>{
+  const pos=todayPosition(data.startDate);
+  if(!pos){toast('Hãy chọn ngày bắt đầu kế hoạch trước.');$('startDate').focus();return;}
+  goTo(pos.week,pos.day);
+};
+$('startDate').value=data.startDate||'';
+$('startDate').onchange=e=>{
+  data.startDate=e.target.value; save();
+  const pos=todayPosition(data.startDate);
+  if(pos)goTo(pos.week,pos.day); else updateStats();
+};
+$('editTasksBtn').onclick=()=>{
+  const box=$('taskEditor'); box.hidden=!box.hidden;
+  if(!box.hidden)renderTaskEditor();
+  $('editTasksBtn').textContent=box.hidden?'Chỉnh sửa danh sách việc':'Xong';
+};
+$('addTask').onclick=()=>{
+  materializeTasks().push({t:'Việc mới',d:'',off:false}); save(); renderTaskEditor(); renderDaily();
+  const inputs=document.querySelectorAll('.te-title'); const last=inputs[inputs.length-1]; if(last){last.focus();last.select();}
+};
 $('clearDay').onclick=()=>{
   if(confirm('Làm mới checklist và ghi chú của ngày đang chọn?')){
     delete data.daily[dayKey()]; delete data.notes[dayKey()]; save(); renderDaily();
@@ -654,17 +896,33 @@ document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
 });
 $('saveReview').onclick=()=>{
   data.measure[week]={weight:$('weight').value,waist:$('waist').value,note:$('weekNote').value};
-  save(); alert('Đã lưu tổng kết tuần '+week);
+  save(); renderMeasureChart(); toast('Đã lưu tổng kết tuần '+week+'.');
 };
 $('exportData').onclick=()=>{
   const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
   a.download='du-lieu-lo-trinh-12-tuan.json'; a.click(); URL.revokeObjectURL(a.href);
 };
+$('importData').onclick=()=>$('importFile').click();
+$('importFile').onchange=async e=>{
+  const file=e.target.files[0]; e.target.value=''; if(!file)return;
+  try{
+    const parsed=JSON.parse(await file.text());
+    if(!parsed||typeof parsed!=='object'||Array.isArray(parsed)||!('daily' in parsed||'schedule' in parsed||'exercise' in parsed))throw new Error('Tệp không phải bản sao dữ liệu của ứng dụng này.');
+    if(!confirm('Nhập dữ liệu từ tệp sẽ thay thế toàn bộ dữ liệu hiện tại. Tiếp tục?'))return;
+    const next=normalizeData(parsed);
+    // Sự kiện Calendar của dữ liệu hiện tại mà tệp không còn giữ → đưa vào hàng chờ xóa để không bị bỏ sót.
+    const keep=new Set(next.schedule.map(x=>x.googleEventId).filter(Boolean));
+    const orphan=[...(data.calendarDeletedEventIds||[]),...(data.schedule||[]).map(x=>x.googleEventId).filter(Boolean)].filter(id=>!keep.has(id));
+    next.calendarDeletedEventIds=[...new Set([...next.calendarDeletedEventIds,...orphan])];
+    applyData(next,true); save(); toast('Đã nhập dữ liệu từ tệp.');
+  }catch(err){toast('Không nhập được: '+err.message,null,null,6000);}
+};
 $('resetAll').onclick=()=>{
   if(confirm('Bạn chắc chắn muốn xóa toàn bộ checklist, ghi chú và số đo đã lưu?')){
     const pendingDeletes=[...(data.calendarDeletedEventIds||[]),...(data.schedule||[]).map(x=>x.googleEventId).filter(Boolean)];
-    data=emptyData(); data.calendarDeletedEventIds=pendingDeletes; week=1; $('weekSelect').value=1; renderAll(); save();
+    const next=emptyData(); next.calendarDeletedEventIds=pendingDeletes;
+    week=1; day='Thứ 2'; applyData(next,false); save();
   }
 };
 $('loginBtn').onclick=async()=>{
@@ -672,7 +930,7 @@ $('loginBtn').onclick=async()=>{
   catch(error) {
     console.error(error);
     setStatus('Đăng nhập chưa thành công: '+(error.code||error.message));
-    alert('Không đăng nhập được. Hãy kiểm tra Authorized domains trong Firebase Authentication. Chi tiết: '+(error.code||error.message));
+    toast('Không đăng nhập được. Hãy kiểm tra Authorized domains trong Firebase Authentication. Chi tiết: '+(error.code||error.message),null,null,8000);
   }
 };
 $('logoutBtn').onclick=async()=>{
@@ -694,25 +952,29 @@ onAuthStateChanged(auth, async user=>{
   const ref=doc(db,'users',user.uid,'appData','main');
   try {
     const initial=await getDoc(ref);
+    const prevUid=localStorage.getItem(SYNC_KEY);
+    const otherAccount=!!prevUid&&prevUid!==user.uid;
     if(!initial.exists()){
-      // Lần đầu: giữ dữ liệu cũ trong localStorage và đưa bản đó lên cloud.
+      // Tài khoản mới: đưa dữ liệu trên máy lên cloud (nếu máy đang dùng tài khoản khác thì bắt đầu từ trống).
+      if(otherAccount){applyingRemote=true;applyData(emptyData(),true);applyingRemote=false;}
       await setDoc(ref,{data,updatedAt:Date.now()});
     } else if(initial.data()?.data) {
-      applyingRemote=true;
-      data={...emptyData(),...initial.data().data};
-      data.daily??={}; data.exercise??={}; data.review??={}; data.notes??={}; data.measure??={}; data.schedule??=[]; data.calendarDeletedEventIds??=[];
-      saveLocal(); renderAll();
-      applyingRemote=false;
+      const remote=normalizeData(initial.data().data);
+      // Lần đầu đăng nhập trên thiết bị này: gộp dữ liệu máy với cloud thay vì ghi đè.
+      const next=(prevUid===user.uid||otherAccount)?remote:mergeData(data,remote);
+      applyingRemote=true; applyData(next,true); applyingRemote=false;
+      if(stable(next)!==stable(remote))await setDoc(ref,{data,updatedAt:Date.now()});
     }
+    localStorage.setItem(SYNC_KEY,user.uid);
 
     cloudReady=true;
     unsubscribeSnapshot=onSnapshot(ref,snapshot=>{
       if(!snapshot.exists() || !snapshot.data()?.data) return;
-      applyingRemote=true;
-      data={...emptyData(),...snapshot.data().data};
-      data.daily??={}; data.exercise??={}; data.review??={}; data.notes??={}; data.measure??={}; data.schedule??=[]; data.calendarDeletedEventIds??=[];
-      saveLocal(); renderAll();
-      applyingRemote=false;
+      if(snapshot.metadata.hasPendingWrites) return; // bản phản hồi của chính thay đổi trên máy này
+      const next=normalizeData(snapshot.data().data);
+      if(stable(next)!==stable(data)){
+        applyingRemote=true; applyData(next,false); applyingRemote=false;
+      }
       setStatus('Đã đồng bộ với tài khoản '+(user.email||'Google')+'.');
     },error=>{
       console.error(error);
